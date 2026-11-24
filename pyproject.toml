@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tenstag"
+version = "0.2.1"
+description = "Finds language and image models on disk, wherever programs keep them, and keeps a cache of what programs worked out about them, by their contents."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Nick Reynolds (goldnode)" }]
+# tomllib (the configuration file) is in the standard library from 3.11. No dependencies: everything is the standard
+# library, so the package is plain Python files and one wheel for every system.
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Repository = "https://github.com/tenstag/tenstag-python"
+Specification = "https://github.com/tenstag/tenstag"
+
+[tool.setuptools.packages.find]
+where = ["src"]
