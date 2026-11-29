@@ -260,6 +260,10 @@ class Listing(Folder):
                         row["parts"] = [rel(p, root) for p in e.parts]
                     if e.note:
                         row["note"] = e.note
+                    if e.role is not None:
+                        row["role"] = e.role.value
+                    if e.stored_with:
+                        row["stored_with"] = list(e.stored_with)
                     got.append(row)
                 want = [json.loads(at(json.dumps(e), root)) for e in case["entries"]]
                 for g, w in zip(got, want):

@@ -16,7 +16,9 @@ minor version.
   file, once) or, when asked, to compute a full SHA-256; and the first four bytes of an Ollama blob.
 - It **writes only** its cache folder, and the configuration file when a program asks it to add or remove a
   location or set `defaults`. No model is changed, and nothing is downloaded.
-- It **does not say what kind of model** a file is: it gives facts (format, path, id, location).
+- It **does not say what kind of model** a file is (a language model, a text encoder, a model's projector), and never
+  will: not from naming conventions, not by reading the file, not by guessing between two matches. It gives facts
+  (format, path, id, location, the store's `role`, `stored_with`); the program decides and tags.
 
 ## The calls
 
@@ -46,6 +48,7 @@ library.entries()                       -> list[Entry]   every model found (scan
 library.resolve(name)                   -> Entry         (NAM-001); raises NotFound or Ambiguous
 library.cached(HubRef)                  -> Entry | None  the Hugging Face cache's choice (NAM-004)
 library.search(words)                   -> list[Entry]   every word in the id, file name or tags (NAM-005)
+library.stored_with(entry)              -> list[Entry]   the entries its store keeps together with it (LST-026)
 
 library.identity(entry)                 -> str           "tfp1:<64 hex>"
 library.tags(entry)                     -> Tags          every owner's: .value(key) .has(key) .value_set(key) are
@@ -75,7 +78,34 @@ A `Location` has `path`, `kind`, `source` (`tenstag.Source`), `what`, `depth`, `
 configuration file `added_by` and `added` (CFG-009).
 
 An `Entry` has `id`, `path`, `format` (`tenstag.Format`), `quant`, `bytes`, `location`, `hub` (`HubOrigin`: `repo`,
-`commit`, `refs`, `file`), `parts` and `note` (LST-001).
+`commit`, `refs`, `file`), `parts`, `note` (LST-001), `role` and `stored_with` (below).
+
+### Projectors, draft models and what is stored together
+
+tenstag doesn't decide what a file is from its name. A projector (`mmproj-….gguf`, the vision part a model that takes
+pictures needs), a draft model for speculative decoding, and an importance matrix are GGUF files like any other, and
+each is an entry (LST-024). Two fields say what tenstag knows without reading them:
+
+- `role`: what the store's own records say the file is for, `tenstag.Role.PROJECTOR` or `Role.DRAFT`, and None when
+  they say nothing (LST-025). Ollama, Docker Model Runner, RamaLama, Jan and llama.cpp's manifests name a model's
+  projector; such an entry is named `<model id>/projector`. The Hugging Face cache, LM Studio and your own folders
+  keep no such record, so there `role` is None, whatever the file is called.
+- `stored_with`: the ids of the entries its store keeps together with it (LST-026): the GGUF files of one folder or
+  snapshot, or a model and the projector its store names. `library.stored_with(entry)` gives the entries. It says
+  where files are, not that they fit.
+
+What a file really is, your program works out by reading it, keeps as a tag, and uses in its `only` rule, so that a
+name like "gemma3" means the model and not its projector:
+
+    for entry in library.entries():
+        if not library.tags(entry).has("type"):
+            library.tag(entry, f"type={read_general_type(entry.path)}")   # your code, once per file
+    projectors = {e.id for e in library.tagged("type=mmproj")}
+    library.only(lambda e: e.id not in projectors)
+    model = library.resolve("gemma3")
+
+A projector stored apart from its model, or in another store, is found the same way: among the entries, by what the
+program tagged.
 
 Errors: `tenstag.TenstagError` and its kinds `ConfigError` (the configuration file, CFG-002), `NotFound`, `Ambiguous`
 (with `candidates`), `TagError` (a tag, key or owner name that is not one, a model that cannot be tagged, or a writing

@@ -13,7 +13,9 @@ Each model found becomes an `Entry`: an id, the path a reader opens, its format,
 The same file reached through two locations is one entry, under its first id. Nothing is opened for writing, and no
 model is read: only names, sizes, links and the stores' own bookkeeping.
 
-Spec: tenstag specs/listing.md LST-001 to LST-019.
+Spec: tenstag specs/listing.md LST-001 to LST-019 and LST-024 to LST-026. LST-024: a file's name never decides whether
+it is listed; a projector is an entry like any GGUF file. LST-025: `Entry.role`, only from a store's own records.
+LST-026: `Entry.stored_with`.
 """
 
 from __future__ import annotations
@@ -53,6 +55,15 @@ class HubOrigin:
     file: str
 
 
+class Role(str, Enum):
+    """What a store's own records say a file is for (LST-025). More may be added in a minor version."""
+
+    #: A model's projector: the vision part a model that takes pictures needs.
+    PROJECTOR = "projector"
+    #: A draft model, for a model's speculative decoding.
+    DRAFT = "draft"
+
+
 @dataclass
 class Entry:
     """A model found in a location (LST-001)."""
@@ -74,6 +85,14 @@ class Entry:
     parts: list[Path] = field(default_factory=list)
     #: What an `other` entry is.
     note: str = ""
+    #: What the store's own records say the file is for; None when they say nothing, which is most stores. Never worked
+    #: out from a file name (LST-025).
+    role: Role | None = None
+    #: The ids of the other entries its store keeps together with it, in listing order (LST-026): where files are, not
+    #: that they fit.
+    stored_with: list[str] = field(default_factory=list)
+    #: While scanning: the groups of entries kept together it belongs to. Empty afterwards.
+    _groups: list[str] = field(default_factory=list, repr=False, compare=False)
 
     def files(self) -> list[Path]:
         """Every file of the model, from names and listings only (LST-017)."""
@@ -205,12 +224,22 @@ def gguf_bytes(path: Path) -> int:
 
 
 def gguf_entry(id: str, path: Path) -> Entry | None:
-    """LST-006: the entry of a GGUF file that is a model and its model's first part, with every part present."""
+    """LST-006: the entry of a GGUF file that is its model's first part, with every part present; whatever its name
+    says (LST-024)."""
     name = GgufName.parse(path.name)
-    if name is None or name.index != 1 or not is_gguf_model(path.name):
+    if name is None or name.index != 1:
         return None
     entry = Entry(id, path, Format.GGUF, quant=name.tag, bytes=gguf_bytes(path))
     return entry if entry.bytes > 0 else None
+
+
+def role_entry(model: Entry, role: Role, index: int, path: Path) -> Entry:
+    """LST-025: an entry for a file a store's records name for `model` in `role`: id `<model id>/<role>` (`-2`, `-3`
+    after it for a second and third), quant from its file name, bytes its size, kept together with the model."""
+    parsed = GgufName.parse(path.name)
+    suffix = "" if index == 0 else f"-{index + 1}"
+    return Entry(f"{model.id}/{role.value}{suffix}", path, Format.GGUF, quant=parsed.tag if parsed else "",
+                 bytes=size(path), role=role, _groups=list(model._groups))
 
 
 # ---------------------------------------------------------------------------------------------------- model folders
@@ -348,11 +377,13 @@ def hf_repository(folder: Path, repo: str, found: list[Entry]) -> None:
                 path = snapshot / file
                 found.append(Entry(f"{repo}/{file}{at}", path, fmt, bytes=single_bytes(path), hub=origin(file)))
                 continue
+            # LST-005, LST-024: `<repo>:<QUANT>` only for a file llama.cpp would choose by that quant (HFC-010).
             parsed = GgufName.parse(file)
-            tag = parsed.tag if parsed else ""
+            tag = parsed.tag if parsed and is_gguf_model(file) else ""
             entry = gguf_entry(f"{repo}:{tag}{at}" if tag else f"{repo}/{file}{at}", snapshot / file)
             if entry is None:
                 continue
+            entry._groups = [f"snapshot:{snapshot}"]
             if any(e.id == entry.id for e in found):
                 entry.id = f"{repo}/{file}{at}"
             entry.hub = origin(file)
@@ -364,9 +395,12 @@ def hf_repository(folder: Path, repo: str, found: list[Entry]) -> None:
 
 # ---------------------------------------------------------------------------------------------------- llama.cpp's
 
-def manifest_names(folder: Path) -> dict[str, str]:
-    """LST-014: for each old flat file of llama.cpp that a manifest names, the id `<owner>/<repo>:<tag>`."""
-    names: dict[str, str] = {}
+def manifest_names(folder: Path) -> tuple[dict[str, tuple[str, str]], dict[str, list[tuple[str, str]]]]:
+    """LST-014: for each old flat file of llama.cpp that a manifest names, the id `<owner>/<repo>:<tag>` and the
+    manifest's file name; LST-025: for each flat projector (`mmprojFile`), the same for every manifest naming it, by
+    manifest file name."""
+    names: dict[str, tuple[str, str]] = {}
+    projectors: dict[str, list[tuple[str, str]]] = {}
     for path in sorted_dir(folder):
         name = path.name
         if not (name.startswith("manifest=") and name.endswith(".json")):
@@ -379,14 +413,22 @@ def manifest_names(folder: Path) -> dict[str, str]:
             manifest = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        gguf = manifest.get("ggufFile") if isinstance(manifest, dict) else None
-        rfilename = gguf.get("rfilename") if isinstance(gguf, dict) else None
-        if not isinstance(rfilename, str):
+        def flat(key: str) -> str | None:
+            named = manifest.get(key) if isinstance(manifest, dict) else None
+            rfilename = named.get("rfilename") if isinstance(named, dict) else None
+            if not isinstance(rfilename, str):
+                return None
+            file = f"{owner}_{repo}_{rfilename.replace('/', '_').replace(chr(92), '_')}"
+            return file if (folder / file).is_file() else None
+
+        model = flat("ggufFile")
+        if model is None:
             continue
-        flat = f"{owner}_{repo}_{rfilename.replace('/', '_').replace(chr(92), '_')}"
-        if (folder / flat).is_file():
-            names[flat] = f"{owner}/{repo}:{tag}"
-    return names
+        names[model] = (f"{owner}/{repo}:{tag}", name)
+        projector = flat("mmprojFile")
+        if projector is not None:
+            projectors.setdefault(projector, []).append((f"{owner}/{repo}:{tag}", name))
+    return names, projectors
 
 
 # --------------------------------------------------------------------------------------------------------- the walk
@@ -418,7 +460,10 @@ def walk(location: Location, found: list[Entry]) -> None:
             return
         if level >= depth:
             return
-        named = manifest_names(folder)
+        named, projectors = manifest_names(folder)
+        # LST-026: a folder's GGUF entries are kept together, and the files a llama.cpp manifest names only with each
+        # other.
+        folder_group = f"folder:{folder}"
         for path in sorted_dir(folder):
             name = path.name
             if name.startswith("."):
@@ -427,8 +472,19 @@ def walk(location: Location, found: list[Entry]) -> None:
                 if not _software(path):
                     read(path, level + 1)
             elif name.endswith(".gguf"):
-                entry = gguf_entry(named.get(name) or strip_gguf(relative(root, path)), path)
+                if name in projectors:
+                    # LST-025: the projector a manifest names, named by the first manifest naming it.
+                    entry = role_entry(Entry(projectors[name][0][0], path, Format.GGUF), Role.PROJECTOR, 0, path)
+                    entry._groups = [f"manifest:{manifest}" for _, manifest in projectors[name]]
+                    found.append(entry)
+                    continue
+                if name in named:
+                    id_, group = named[name][0], f"manifest:{named[name][1]}"
+                else:
+                    id_, group = strip_gguf(relative(root, path)), folder_group
+                entry = gguf_entry(id_, path)
                 if entry is not None:
+                    entry._groups = [group]
                     found.append(entry)
             elif (fmt := single_format(name, False)) is not None:
                 if first_part(name) and single_bytes(path) >= location.min_size:
@@ -443,8 +499,9 @@ def scan(locations: list[Location]) -> list[Entry]:
     from . import _stores
 
     entries: list[Entry] = []
-    seen: set[str] = set()
-    for location in locations:
+    seen: dict[str, int] = {}  # each file kept (links resolved), and the index of its entry
+    groups: dict[tuple[int, str], list[int]] = {}  # LST-026: the entries of each group, by location and group
+    for number, location in enumerate(locations):
         if not location.path.is_dir():
             continue
         found: list[Entry] = []
@@ -453,14 +510,31 @@ def scan(locations: list[Location]) -> list[Entry]:
         else:
             _stores.scan(location, found)
         key = lambda e: os.path.realpath(e.path)  # noqa: E731
-        found = [e for e in found if e.format is Format.OTHER or key(e) not in seen]
-        seen.update(key(e) for e in found if e.format is not Format.OTHER)
+        keep = [e.format is Format.OTHER or key(e) not in seen for e in found]
+        # LST-026: an entry left out counts as the entry kept for its file.
+        index = len(entries)
+        for entry, kept in zip(found, keep):
+            at = index if kept else seen[key(entry)]
+            if kept:
+                index += 1
+                if entry.format is not Format.OTHER:
+                    seen.setdefault(key(entry), at)
+            for group in entry._groups:
+                groups.setdefault((number, group), []).append(at)
+        found = [e for e, kept in zip(found, keep) if kept]
         for entry in found:
             entry.location = location.path
+            entry._groups = []
             lower = ascii_lower(entry.id)
             if any(ascii_lower(e.id) == lower for e in entries):
                 entry.id = f"{location.path}:{entry.id}"
             entries.append(entry)
+    stored: list[set[int]] = [set() for _ in entries]
+    for members in groups.values():
+        for a in members:
+            stored[a].update(b for b in members if b != a)
+    for entry, others in zip(entries, stored):
+        entry.stored_with = [entries[i].id for i in sorted(others)]
     return entries
 
 

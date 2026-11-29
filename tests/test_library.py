@@ -33,6 +33,26 @@ class Tagging(Folder):
         (root / "config.toml").write_text("", encoding="utf-8")
         return tenstag.Library(tenstag.Locations.load(env), owner=owner, version=version)
 
+    def test_a_projector_is_an_entry_stored_with_its_model_and_a_program_decides(self):
+        root = self.folder()
+        write(root / "models/vision/V-Q8_0.gguf", b"a model")
+        write(root / "models/vision/mmproj-V-F16.gguf", b"a projector")
+        lib = self.library(root)
+        self.assertEqual([e.id for e in lib.entries()], ["vision/V-Q8_0", "vision/mmproj-V-F16"], "LST-024")
+        with self.assertRaises(tenstag.Ambiguous):
+            lib.resolve("vision")
+        model = lib.resolve("vision/V-Q8_0")
+        [projector] = lib.stored_with(model)
+        self.assertEqual(projector.id, "vision/mmproj-V-F16")
+        self.assertIsNone(projector.role, "a folder of your own keeps no record of what a file is for")
+
+        # The program reads the file, tags what it found, and works with models only.
+        lib.tag(projector, "projector=clip")
+        self.assertFalse(lib.tags(model).has("projector"))
+        tagged = {e.id for e in lib.tagged("projector")}
+        lib.only(lambda e: e.id not in tagged)
+        self.assertEqual(lib.resolve("vision").id, "vision/V-Q8_0")
+
     def test_tags_follow_a_model_wherever_it_goes(self):
         root = self.folder()
         write(root / "models/a-Q8_0.gguf", b"model a")

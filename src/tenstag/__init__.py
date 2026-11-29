@@ -27,13 +27,13 @@ from ._errors import Ambiguous, ConfigError, NotFound, TagError, TenstagError
 from ._fingerprint import fingerprint_file
 from ._library import HubRef, Library
 from ._locations import DEFAULT_DEPTH, DEFAULT_MIN_SIZE, Kind, Location, Locations, Source
-from ._scan import Entry, Format, HubOrigin
+from ._scan import Entry, Format, HubOrigin, Role
 from ._tags import OwnerTags, Tags, is_owner, parse_tag, value_set
 
-__version__ = "0.2.1"
+__version__ = "0.4.0"
 
 __all__ = [
     "Ambiguous", "ConfigError", "DEFAULT_DEPTH", "DEFAULT_MIN_SIZE", "Entry", "Environment", "Format", "HubOrigin",
-    "HubRef", "Kind", "Library", "Location", "Locations", "NotFound", "OwnerTags", "Source", "TagError", "Tags",
+    "HubRef", "Kind", "Library", "Location", "Locations", "NotFound", "OwnerTags", "Role", "Source", "TagError", "Tags",
     "TenstagError", "fingerprint_file", "is_owner", "parse_tag", "value_set",
 ]

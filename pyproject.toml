@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tenstag"
-version = "0.2.1"
+version = "0.4.0"
 description = "Finds language and image models on disk, wherever programs keep them, and keeps a cache of what programs worked out about them, by their contents."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

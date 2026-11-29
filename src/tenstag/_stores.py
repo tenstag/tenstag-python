@@ -3,7 +3,7 @@
 Each store is read by its own layout, as its store document (tenstag specs/stores/) says, and its models named as
 tenstag decides.
 
-Spec: tenstag specs/listing.md LST-007 to LST-013 and LST-019, citing tenstag specs/stores/lm-studio.md,
+Spec: tenstag specs/listing.md LST-007 to LST-013, LST-019 and LST-024 to LST-026, citing tenstag specs/stores/lm-studio.md,
 specs/stores/ollama.md, specs/stores/gpt4all.md, specs/stores/modelscope-cache.md, specs/stores/jan.md,
 specs/stores/docker-model-runner.md and specs/stores/ramalama.md.
 
@@ -16,10 +16,10 @@ import json
 import os
 from pathlib import Path
 
-from ._gguf import GgufName
+from ._gguf import GgufName, is_gguf_model
 from ._locations import APP_DEPTH, Kind, Location
-from ._scan import (Entry, Format, directory_entry, gguf_entry, list_files, relative, size, sorted_dir,
-                    strip_gguf)
+from ._scan import (Entry, Format, Role, directory_entry, gguf_entry, list_files, relative, role_entry, size,
+                    sorted_dir, strip_gguf)
 
 
 def scan(location: Location, found: list[Entry]) -> None:
@@ -60,13 +60,15 @@ def _str(value) -> str | None:
 # --------------------------------------------------------------------------------------------------------- LM Studio
 
 def lm_studio(root: Path, found: list[Entry]) -> None:
-    """LST-007: GGUF files three levels down, not projectors."""
+    """LST-007: GGUF files three levels down, a projector among them (LST-024); LST-026: a model folder's GGUF entries
+    are kept together."""
     for publisher in (p for p in sorted_dir(root) if p.is_dir()):
         for model in (p for p in sorted_dir(publisher) if p.is_dir()):
             for file in sorted_dir(model):
-                if file.is_file() and not file.name.lower().startswith("mmproj"):
+                if file.is_file():
                     entry = gguf_entry(strip_gguf(relative(root, file)), file)
                     if entry is not None:
+                        entry._groups = [f"folder:{model}"]
                         found.append(entry)
 
 
@@ -76,6 +78,7 @@ _PUBLIC = "registry.ollama.ai"
 _LIST = "application/vnd.ollama.manifest.list.v2+json"
 _MODEL = "application/vnd.ollama.image.model"
 _TENSOR = "application/vnd.ollama.image.tensor"
+_PROJECTOR = "application/vnd.ollama.image.projector"
 
 
 def _four_deep(folder: Path, prefix: list[str], out: list[tuple[list[str], Path]]) -> None:
@@ -127,9 +130,8 @@ def ollama(root: Path, found: list[Entry]) -> None:
             seen.add(name.lower())
             manifest = _json(path)
             manifest = _resolve_list(root, manifest) if manifest is not None else None
-            entry = _ollama_entry(root, name, manifest) if manifest is not None else None
-            if entry is not None:
-                found.append(entry)
+            if manifest is not None:
+                found.extend(_ollama_entry(root, name, manifest))
 
 
 def _resolve_list(root: Path, manifest):
@@ -148,10 +150,11 @@ def _resolve_list(root: Path, manifest):
     return single
 
 
-def _ollama_entry(root: Path, name: str, manifest) -> Entry | None:
+def _ollama_entry(root: Path, name: str, manifest) -> list[Entry]:
+    """The entry of one manifest, and of its projectors (LST-025)."""
     layers = _get(manifest, "layers")
     if not isinstance(layers, list):
-        return None
+        return []
     config_path = _ollama_blob(root, _get(manifest, "config", "digest"))
     config = _json(config_path) if config_path else None
     fmt = _str(_get(config, "model_format")) or _str(_get(manifest, "format")) or ""
@@ -170,15 +173,19 @@ def _ollama_entry(root: Path, name: str, manifest) -> Entry | None:
     if fmt in ("", "gguf"):
         parts = of(_MODEL)
         if not parts or not all(_is_gguf(p) for p, _ in parts):
-            return None
+            return []
         entry = Entry(name, parts[0][0], Format.GGUF, quant=quant, bytes=sum(b for _, b in parts))
         if len(parts) > 1:
             entry.parts = [p for p, _ in parts]
-        return entry
+        # LST-025: each projector layer whose blob is present and is GGUF, kept together with the model.
+        entry._groups = [f"model:{name}"]
+        blobs = (_ollama_blob(root, _get(l, "digest")) for l in layers if _get(l, "mediaType") == _PROJECTOR)
+        projectors = [p for p in blobs if p is not None and _is_gguf(p)]
+        return [entry] + [role_entry(entry, Role.PROJECTOR, i, p) for i, p in enumerate(projectors)]
     # LST-008: the tensor layers whose blobs are present; a missing one counts nothing.
     tensors = [_ollama_blob(root, _get(l, "digest")) for l in layers if _get(l, "mediaType") == _TENSOR]
-    return Entry(name, root / "blobs", Format.OTHER, quant=quant, bytes=sum(size(p) for p in tensors if p),
-                 note=f"an Ollama {fmt} model, not a GGUF file")
+    return [Entry(name, root / "blobs", Format.OTHER, quant=quant, bytes=sum(size(p) for p in tensors if p),
+                  note=f"an Ollama {fmt} model, not a GGUF file")]
 
 
 # ----------------------------------------------------------------------------------------------------------- GPT4All
@@ -238,11 +245,12 @@ def _modelscope_folder(repo: str, at: str, folder: Path, seen: set[str], found: 
             if not file.endswith(".gguf"):
                 continue
             parsed = GgufName.parse(file)
-            tag = parsed.tag if parsed else ""
+            tag = parsed.tag if parsed and is_gguf_model(file) else ""  # LST-010 as LST-005, LST-024
             entry = gguf_entry(f"modelscope:{repo}:{tag}{at}" if tag else f"modelscope:{repo}/{file}{at}",
                                folder / file)
             if entry is None:
                 continue
+            entry._groups = [f"snapshot:{folder}"]
             if any(e.id == entry.id for e in found):
                 entry.id = f"modelscope:{repo}/{file}{at}"
             found.append(entry)
@@ -267,9 +275,7 @@ def jan(data: Path, depth: int, found: list[Entry]) -> None:
         except (OSError, UnicodeDecodeError):
             text = None
         if text is not None:
-            entry = _jan_model(data, relative(models, folder), text)
-            if entry is not None:
-                found.append(entry)
+            found.extend(_jan_model(data, folder, relative(models, folder), text))
             return
         for sub in sorted_dir(folder):
             if sub.is_dir() and not sub.name.startswith("."):
@@ -278,16 +284,26 @@ def jan(data: Path, depth: int, found: list[Entry]) -> None:
     read(models, 0)
 
 
-def _jan_model(data: Path, id: str, text: str) -> Entry | None:
+def _jan_model(data: Path, folder: Path, id: str, text: str) -> list[Entry]:
+    def at(value: str) -> Path:
+        path = Path(value)
+        return path if path.is_absolute() else data / path
+
     value = yaml_scalar(text, "model_path")
-    if value is None:
-        return None
-    path = Path(value)
-    path = path if path.is_absolute() else data / path
-    if not path.is_file():
-        return None
+    if value is None or not at(value).is_file():
+        return []
+    path = at(value)
     parsed = GgufName.parse(f"{id}.gguf")
-    return Entry(f"jan:{id}", path, Format.GGUF, quant=parsed.tag if parsed else "", bytes=size(path))
+    entry = Entry(f"jan:{id}", path, Format.GGUF, quant=parsed.tag if parsed else "", bytes=size(path),
+                  _groups=[f"model:{id}"])
+    # LST-025: `mmproj_path`, read as `model_path` is, a projector; `mtp.gguf`, a draft model.
+    found = [entry]
+    projector = yaml_scalar(text, "mmproj_path")
+    if projector is not None and at(projector).is_file():
+        found.append(role_entry(entry, Role.PROJECTOR, 0, at(projector)))
+    if (folder / "mtp.gguf").is_file():
+        found.append(role_entry(entry, Role.DRAFT, 0, folder / "mtp.gguf"))
+    return found
 
 
 def yaml_scalar(text: str, key: str) -> str | None:
@@ -354,7 +370,11 @@ def docker(root: Path, found: list[Entry]) -> None:
                               note="a model with no GGUF layer (safetensors), in Docker Model Runner's store")
             if len(parts) > 1:
                 entry.parts = list(parts)
+            # LST-025: the projector layer of a model with GGUF layers.
+            entry._groups = [f"model:{tag}"]
             found.append(entry)
+            projectors = [p for t, p in layers if parts and t == "application/vnd.docker.ai.mmproj"]
+            found.extend(role_entry(entry, Role.PROJECTOR, i, p) for i, p in enumerate(projectors))
 
 
 # ---------------------------------------------------------------------------------------------------------- RamaLama
@@ -389,7 +409,7 @@ def _ramalama_model(transport: str, name: str, folder: Path, found: list[Entry])
         snap = folder / "snapshots" / snapshot
         if any(not (snap / f).is_file() for f, _ in files):
             continue
-        parts = [snap / f for f, model in files if model]
+        parts = [snap / f for f, role in files if role == "model"]
         id_ = f"{transport}://{name}:{tag}"
         if parts:
             parsed = GgufName.parse(parts[0].name)
@@ -399,10 +419,16 @@ def _ramalama_model(transport: str, name: str, folder: Path, found: list[Entry])
         entry.bytes = sum(size(p) for p in parts)
         if len(parts) > 1:
             entry.parts = parts
+        # LST-025: the ref's projectors, for a model with a model file.
+        entry._groups = [f"model:{id_}"]
         found.append(entry)
+        projectors = [snap / f for f, role in files if parts and role == "mmproj"]
+        found.extend(role_entry(entry, Role.PROJECTOR, i, p) for i, p in enumerate(projectors))
 
 
-def _read_ref(path: Path) -> tuple[str, list[tuple[str, bool]]] | None:
+def _read_ref(path: Path) -> tuple[str, list[tuple[str, str]]] | None:
+    """A ref file's snapshot and its files, each with what it is: `model` (a GGUF file of the model), `mmproj` (its
+    projector) or empty."""
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
@@ -415,9 +441,14 @@ def _read_ref(path: Path) -> tuple[str, list[tuple[str, bool]]] | None:
         files, snapshot = _get(value, "files"), _get(value, "hash")
         if not isinstance(files, list) or not isinstance(snapshot, str):
             return None
-        return snapshot, [(f["name"], f.get("type") == "gguf") for f in files
-                          if isinstance(f, dict) and isinstance(f.get("name"), str)]
+        roles = {"gguf": "model", "mmproj": "mmproj"}
+        return snapshot, [(f["name"], roles.get(f["type"], "") if isinstance(f.get("type"), str) else "")
+                          for f in files if isinstance(f, dict) and isinstance(f.get("name"), str)]
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
         return None
-    return lines[0], [(f, f.endswith(".gguf") and not f.startswith("mmproj")) for f in lines[1:]]
+    # As RamaLama reads its own text refs: a `.gguf` file starting `mmproj` is the projector.
+    def role(f: str) -> str:
+        return "" if not f.endswith(".gguf") else "mmproj" if f.startswith("mmproj") else "model"
+
+    return lines[0], [(f, role(f)) for f in lines[1:]]
