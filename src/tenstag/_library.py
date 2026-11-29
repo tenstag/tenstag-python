@@ -161,6 +161,12 @@ class Library:
             self._entries = [e for e in entries if self._only is None or self._only(e)]
         return self._entries
 
+    def stored_with(self, entry: Entry) -> list[Entry]:
+        """The entries (that the `only` rule keeps) stored together with `entry` (`entry.stored_with`, LST-026): the other
+        GGUF files of its folder or snapshot, or the model and the projector its store names for it. Where they are,
+        not whether they fit: a program that needs to know reads the files."""
+        return [e for e in self.entries() if e.id in entry.stored_with]
+
     def rescan(self) -> None:
         """Forgets what was found, so that the next call scans again (after a program adds or removes a model)."""
         self._entries = None

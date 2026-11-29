@@ -30,7 +30,7 @@ listed in [CHANGELOG.md](CHANGELOG.md)).
 ## Adding it
 
 ```sh
-pip install "git+https://github.com/tenstag/tenstag-python@v0.2.1"
+pip install "git+https://github.com/tenstag/tenstag-python@v0.4.0"
 ```
 
 ## Opening a model by name
@@ -97,6 +97,8 @@ for entry in library.search("qwen3 q8"):               # every word in the id, t
 Each `Entry` has an `id`, the `path` to open, its `format` (`tenstag.Format.GGUF`, `HF_DIRECTORY`, `SAFETENSORS`,
 `CHECKPOINT`, `DIFFUSERS`, `ADAPTER`, `OTHER`), its `quant`, its size in `bytes`, the `location` it came from, and,
 for the Hugging Face cache, its `hub` origin. `entry.files()` lists every file that belongs to it.
+A projector (the vision part a model that takes pictures needs) is listed like any other file; `entry.role` says what
+the store's records say a file is for, and `entry.stored_with` what's kept with it (USAGE.md).
 
 tenstag doesn't decide what a model is *for*: a GGUF file could be a chat model or an image tool's text encoder.
 `library.only(rule)` keeps just the models your program works with, by whatever rule you like.

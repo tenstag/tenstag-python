@@ -8,8 +8,8 @@
 # its citations; copy specs/test-vectors/*.json to tests/vectors/; change `commit` and `checked`; run
 # `TENSTAG_SPEC=<checkout> make spec check`.
 [tenstag]
-commit = "b1a8c85a90d06070c7f06cd4dc5ceb8760022e50"
-checked = "2026-11-24"
+commit = "527a3dc0176ba05f53553235a447ed37c5246816"
+checked = "2026-11-26"
 documents = [
     "fingerprint.md",
     "tags.md",

@@ -1,8 +1,8 @@
 {
- "about": "specs/listing.md and specs/names.md. Each case: build `files` in an empty folder, read `locations` (and no others) in order with `names` as the nicknames, and compare the entries in order and each `resolve`. Paths are relative to the case's folder; `files` are an entry's files (LST-017).",
+ "about": "specs/listing.md and specs/names.md. Each case: build `files` in an empty folder, read `locations` (and no others) in order with `names` as the nicknames, and compare the entries in order and each `resolve`. Paths are relative to the case's folder; `files` are an entry's files (LST-017). An entry's `role` (LST-025) is empty and its `stored_with` (LST-026) has no ids when not given.",
  "cases": [
   {
-   "why": "LST-002 to LST-004, LST-006, LST-017: the walk of a folder of your own",
+   "why": "LST-002 to LST-004, LST-006, LST-017, LST-024, LST-026: the walk of a folder of your own",
    "files": [
     {
      "path": "models/qwen3-0.6b-Q8_0.gguf",
@@ -23,6 +23,10 @@
     {
      "path": "models/big/Big-imatrix.gguf",
      "size": 2
+    },
+    {
+     "path": "models/drafts/mtp-Qwen3-Q8_0.gguf",
+     "size": 1
     },
     {
      "path": "models/half/H-00001-of-00002.gguf",
@@ -151,6 +155,48 @@
      "files": [
       "models/big/Big-Q4_K_M-00001-of-00002.gguf",
       "models/big/Big-Q4_K_M-00002-of-00002.gguf"
+     ],
+     "stored_with": [
+      "big/Big-imatrix",
+      "big/mmproj-Big-F16"
+     ]
+    },
+    {
+     "id": "big/Big-imatrix",
+     "format": "gguf",
+     "quant": "IMATRIX",
+     "bytes": 2,
+     "path": "models/big/Big-imatrix.gguf",
+     "files": [
+      "models/big/Big-imatrix.gguf"
+     ],
+     "stored_with": [
+      "big/Big-Q4_K_M-00001-of-00002",
+      "big/mmproj-Big-F16"
+     ]
+    },
+    {
+     "id": "big/mmproj-Big-F16",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 2,
+     "path": "models/big/mmproj-Big-F16.gguf",
+     "files": [
+      "models/big/mmproj-Big-F16.gguf"
+     ],
+     "stored_with": [
+      "big/Big-Q4_K_M-00001-of-00002",
+      "big/Big-imatrix"
+     ]
+    },
+    {
+     "id": "drafts/mtp-Qwen3-Q8_0",
+     "format": "gguf",
+     "quant": "Q8_0",
+     "bytes": 1,
+     "path": "models/drafts/mtp-Qwen3-Q8_0.gguf",
+     "files": [
+      "models/drafts/mtp-Qwen3-Q8_0.gguf"
      ]
     },
     {
@@ -233,8 +279,12 @@
    ],
    "resolve": [
     {
-     "name": "qwen3",
+     "name": "qwen3 0.6b",
      "id": "qwen3-0.6b-Q8_0"
+    },
+    {
+     "name": "qwen3",
+     "error": "ambiguous"
     },
     {
      "name": "q4_k_m",
@@ -317,7 +367,7 @@
    "resolve": []
   },
   {
-   "why": "LST-005, LST-006, NAM-003, NAM-004: the Hugging Face cache and the cached choice",
+   "why": "LST-005, LST-006, LST-024, LST-026, NAM-003, NAM-004: the Hugging Face cache and the cached choice",
    "files": [
     {
      "path": "hub/models--Org--M-GGUF/refs/main",
@@ -406,6 +456,10 @@
     {
      "path": "hub/models--Org--Two/snapshots/1111111111111111111111111111111111111111/b/Y-Q8_0.gguf",
      "size": 2
+    },
+    {
+     "path": "hub/models--Org--Two/snapshots/1111111111111111111111111111111111111111/b/mmproj-Y-F16.gguf",
+     "size": 1
     }
    ],
    "locations": [
@@ -450,7 +504,11 @@
        "main"
       ],
       "file": "M-Q4_K_M.gguf"
-     }
+     },
+     "stored_with": [
+      "Org/M-GGUF:Q8_0",
+      "Org/M-GGUF/mmproj-F16.gguf"
+     ]
     },
     {
      "id": "Org/M-GGUF:Q8_0",
@@ -468,7 +526,33 @@
        "main"
       ],
       "file": "M-Q8_0.gguf"
-     }
+     },
+     "stored_with": [
+      "Org/M-GGUF:Q4_K_M",
+      "Org/M-GGUF/mmproj-F16.gguf"
+     ]
+    },
+    {
+     "id": "Org/M-GGUF/mmproj-F16.gguf",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "hub/models--Org--M-GGUF/snapshots/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/mmproj-F16.gguf",
+     "files": [
+      "hub/models--Org--M-GGUF/snapshots/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/mmproj-F16.gguf"
+     ],
+     "hub": {
+      "repo": "Org/M-GGUF",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "refs": [
+       "main"
+      ],
+      "file": "mmproj-F16.gguf"
+     },
+     "stored_with": [
+      "Org/M-GGUF:Q4_K_M",
+      "Org/M-GGUF:Q8_0"
+     ]
     },
     {
      "id": "Org/M-GGUF:Q8_0@abc1234",
@@ -558,7 +642,11 @@
        "main"
       ],
       "file": "a/X-Q8_0.gguf"
-     }
+     },
+     "stored_with": [
+      "Org/Two/b/Y-Q8_0.gguf",
+      "Org/Two/b/mmproj-Y-F16.gguf"
+     ]
     },
     {
      "id": "Org/Two/b/Y-Q8_0.gguf",
@@ -576,7 +664,33 @@
        "main"
       ],
       "file": "b/Y-Q8_0.gguf"
-     }
+     },
+     "stored_with": [
+      "Org/Two:Q8_0",
+      "Org/Two/b/mmproj-Y-F16.gguf"
+     ]
+    },
+    {
+     "id": "Org/Two/b/mmproj-Y-F16.gguf",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "hub/models--Org--Two/snapshots/1111111111111111111111111111111111111111/b/mmproj-Y-F16.gguf",
+     "files": [
+      "hub/models--Org--Two/snapshots/1111111111111111111111111111111111111111/b/mmproj-Y-F16.gguf"
+     ],
+     "hub": {
+      "repo": "Org/Two",
+      "commit": "1111111111111111111111111111111111111111",
+      "refs": [
+       "main"
+      ],
+      "file": "b/mmproj-Y-F16.gguf"
+     },
+     "stored_with": [
+      "Org/Two:Q8_0",
+      "Org/Two/b/Y-Q8_0.gguf"
+     ]
     }
    ],
    "resolve": [
@@ -635,7 +749,7 @@
    ]
   },
   {
-   "why": "LST-014: llama.cpp's old flat files are named through their manifests only",
+   "why": "LST-014, LST-025, LST-026: llama.cpp's old flat files are named through their manifests only",
    "files": [
     {
      "path": "cache/ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
@@ -646,8 +760,15 @@
      "json": {
       "ggufFile": {
        "rfilename": "gemma-3-1b-it-Q4_K_M.gguf"
+      },
+      "mmprojFile": {
+       "rfilename": "mmproj-model-f16.gguf"
       }
      }
+    },
+    {
+     "path": "cache/ggml-org_gemma-3-1b-it-GGUF_mmproj-model-f16.gguf",
+     "size": 2
     },
     {
      "path": "cache/some_user_repo_x-Q8_0.gguf",
@@ -655,6 +776,10 @@
     },
     {
      "path": "cache/model-from-url.gguf",
+     "size": 1
+    },
+    {
+     "path": "cache/mmproj-loose-F16.gguf",
      "size": 1
     }
    ],
@@ -673,6 +798,37 @@
      "path": "cache/ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
      "files": [
       "cache/ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+     ],
+     "stored_with": [
+      "ggml-org/gemma-3-1b-it-GGUF:latest/projector"
+     ]
+    },
+    {
+     "id": "ggml-org/gemma-3-1b-it-GGUF:latest/projector",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 2,
+     "path": "cache/ggml-org_gemma-3-1b-it-GGUF_mmproj-model-f16.gguf",
+     "files": [
+      "cache/ggml-org_gemma-3-1b-it-GGUF_mmproj-model-f16.gguf"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "ggml-org/gemma-3-1b-it-GGUF:latest"
+     ]
+    },
+    {
+     "id": "mmproj-loose-F16",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "cache/mmproj-loose-F16.gguf",
+     "files": [
+      "cache/mmproj-loose-F16.gguf"
+     ],
+     "stored_with": [
+      "model-from-url",
+      "some_user_repo_x-Q8_0"
      ]
     },
     {
@@ -683,6 +839,10 @@
      "path": "cache/model-from-url.gguf",
      "files": [
       "cache/model-from-url.gguf"
+     ],
+     "stored_with": [
+      "mmproj-loose-F16",
+      "some_user_repo_x-Q8_0"
      ]
     },
     {
@@ -693,6 +853,10 @@
      "path": "cache/some_user_repo_x-Q8_0.gguf",
      "files": [
       "cache/some_user_repo_x-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "mmproj-loose-F16",
+      "model-from-url"
      ]
     }
    ],
@@ -704,7 +868,7 @@
    ]
   },
   {
-   "why": "LST-007: LM Studio's models, three levels down, projectors left out",
+   "why": "LST-007, LST-024, LST-026: LM Studio's models, three levels down, projectors among them",
    "files": [
     {
      "path": "lms/lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0.gguf",
@@ -735,6 +899,20 @@
    ],
    "entries": [
     {
+     "id": "lmstudio-community/Qwen3-0.6B-GGUF/MMPROJ-Qwen3-Q8_0",
+     "format": "gguf",
+     "quant": "Q8_0",
+     "bytes": 1,
+     "path": "lms/lmstudio-community/Qwen3-0.6B-GGUF/MMPROJ-Qwen3-Q8_0.gguf",
+     "files": [
+      "lms/lmstudio-community/Qwen3-0.6B-GGUF/MMPROJ-Qwen3-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0",
+      "lmstudio-community/Qwen3-0.6B-GGUF/mmproj-Qwen3-0.6B-F16"
+     ]
+    },
+    {
      "id": "lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0",
      "format": "gguf",
      "quant": "Q8_0",
@@ -742,13 +920,31 @@
      "path": "lms/lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0.gguf",
      "files": [
       "lms/lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "lmstudio-community/Qwen3-0.6B-GGUF/MMPROJ-Qwen3-Q8_0",
+      "lmstudio-community/Qwen3-0.6B-GGUF/mmproj-Qwen3-0.6B-F16"
+     ]
+    },
+    {
+     "id": "lmstudio-community/Qwen3-0.6B-GGUF/mmproj-Qwen3-0.6B-F16",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "lms/lmstudio-community/Qwen3-0.6B-GGUF/mmproj-Qwen3-0.6B-F16.gguf",
+     "files": [
+      "lms/lmstudio-community/Qwen3-0.6B-GGUF/mmproj-Qwen3-0.6B-F16.gguf"
+     ],
+     "stored_with": [
+      "lmstudio-community/Qwen3-0.6B-GGUF/MMPROJ-Qwen3-Q8_0",
+      "lmstudio-community/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0"
      ]
     }
    ],
    "resolve": []
   },
   {
-   "why": "LST-008: Ollama's two trees, a manifest list, a split model, a safetensors model, a blob that is not GGUF; one file under several names in one location",
+   "why": "LST-008, LST-025: Ollama's two trees, a manifest list, a split model, a safetensors model, a blob that is not GGUF; one file under several names in one location; projectors",
    "files": [
     {
      "path": "o/blobs/sha256-1111111111111111111111111111111111111111111111111111111111111111",
@@ -769,6 +965,10 @@
     {
      "path": "o/blobs/sha256-5555555555555555555555555555555555555555555555555555555555555555",
      "text": "safetensors-bytes"
+    },
+    {
+     "path": "o/blobs/sha256-6666666666666666666666666666666666666666666666666666666666666666",
+     "text": "GGUF-proj"
     },
     {
      "path": "o/blobs/sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -820,6 +1020,11 @@
         "mediaType": "application/vnd.ollama.image.model",
         "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "size": 1
+       },
+       {
+        "mediaType": "application/vnd.ollama.image.projector",
+        "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "size": 1
        }
       ]
      }
@@ -841,6 +1046,11 @@
        {
         "mediaType": "application/vnd.ollama.image.model",
         "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "size": 1
+       },
+       {
+        "mediaType": "application/vnd.ollama.image.projector",
+        "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
         "size": 1
        }
       ]
@@ -1010,6 +1220,23 @@
      "path": "o/blobs/sha256-1111111111111111111111111111111111111111111111111111111111111111",
      "files": [
       "o/blobs/sha256-1111111111111111111111111111111111111111111111111111111111111111"
+     ],
+     "stored_with": [
+      "ollama:qwen3:0.6b/projector"
+     ]
+    },
+    {
+     "id": "ollama:qwen3:0.6b/projector",
+     "format": "gguf",
+     "quant": "",
+     "bytes": 9,
+     "path": "o/blobs/sha256-6666666666666666666666666666666666666666666666666666666666666666",
+     "files": [
+      "o/blobs/sha256-6666666666666666666666666666666666666666666666666666666666666666"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "ollama:qwen3:0.6b"
      ]
     },
     {
@@ -1109,11 +1336,15 @@
    "resolve": []
   },
   {
-   "why": "LST-010: ModelScope's current and older layouts, a link read once",
+   "why": "LST-010, LST-024, LST-026: ModelScope's current and older layouts, a link read once",
    "files": [
     {
      "path": "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/Qwen3-0.6B-Q8_0.gguf",
      "size": 3
+    },
+    {
+     "path": "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/mmproj-F16.gguf",
+     "size": 1
     },
     {
      "path": "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/v1/Qwen3-0.6B-Q8_0.gguf",
@@ -1155,6 +1386,22 @@
      "path": "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/Qwen3-0.6B-Q8_0.gguf",
      "files": [
       "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/Qwen3-0.6B-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "modelscope:Qwen/Qwen3-0.6B-GGUF/mmproj-F16.gguf"
+     ]
+    },
+    {
+     "id": "modelscope:Qwen/Qwen3-0.6B-GGUF/mmproj-F16.gguf",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/mmproj-F16.gguf",
+     "files": [
+      "ms/models/Qwen--Qwen3-0.6B-GGUF/snapshots/master/mmproj-F16.gguf"
+     ],
+     "stored_with": [
+      "modelscope:Qwen/Qwen3-0.6B-GGUF:Q8_0"
      ]
     },
     {
@@ -1197,7 +1444,7 @@
    ]
   },
   {
-   "why": "LST-011, LST-019: Jan's model.yml files; a download in progress is not a model",
+   "why": "LST-011, LST-019, LST-025: Jan's model.yml files, a projector and a draft model; a download in progress is not a model",
    "files": [
     {
      "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/model.gguf",
@@ -1208,8 +1455,12 @@
      "size": 1
     },
     {
+     "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/mtp.gguf",
+     "size": 1
+    },
+    {
      "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/model.yml",
-     "text": "model_path: llamacpp/models/Qwen3-0.6B-Q8_0/model.gguf\nname: 'Qwen3 0.6B'\nsize_bytes: 3\n"
+     "text": "model_path: llamacpp/models/Qwen3-0.6B-Q8_0/model.gguf\nname: 'Qwen3 0.6B'\nsize_bytes: 3\nmmproj_path: 'llamacpp/models/Qwen3-0.6B-Q8_0/mmproj.gguf'\n"
     },
     {
      "path": "jan/llamacpp/models/unsloth/gemma-3-1b/model.gguf.tmp",
@@ -1221,7 +1472,7 @@
     },
     {
      "path": "jan/llamacpp/models/imported/mine/model.yml",
-     "text": "model_path: \"{root}/jan/elsewhere/mine.gguf\"\n"
+     "text": "model_path: \"{root}/jan/elsewhere/mine.gguf\"\nmmproj_path: elsewhere/missing.gguf\n"
     },
     {
      "path": "jan/llamacpp/models/odd/model.yml",
@@ -1243,6 +1494,40 @@
      "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/model.gguf",
      "files": [
       "jan/llamacpp/models/Qwen3-0.6B-Q8_0/model.gguf"
+     ],
+     "stored_with": [
+      "jan:Qwen3-0.6B-Q8_0/projector",
+      "jan:Qwen3-0.6B-Q8_0/draft"
+     ]
+    },
+    {
+     "id": "jan:Qwen3-0.6B-Q8_0/projector",
+     "format": "gguf",
+     "quant": "",
+     "bytes": 1,
+     "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/mmproj.gguf",
+     "files": [
+      "jan/llamacpp/models/Qwen3-0.6B-Q8_0/mmproj.gguf"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "jan:Qwen3-0.6B-Q8_0",
+      "jan:Qwen3-0.6B-Q8_0/draft"
+     ]
+    },
+    {
+     "id": "jan:Qwen3-0.6B-Q8_0/draft",
+     "format": "gguf",
+     "quant": "",
+     "bytes": 1,
+     "path": "jan/llamacpp/models/Qwen3-0.6B-Q8_0/mtp.gguf",
+     "files": [
+      "jan/llamacpp/models/Qwen3-0.6B-Q8_0/mtp.gguf"
+     ],
+     "role": "draft",
+     "stored_with": [
+      "jan:Qwen3-0.6B-Q8_0",
+      "jan:Qwen3-0.6B-Q8_0/projector"
      ]
     },
     {
@@ -1259,7 +1544,7 @@
    "resolve": []
   },
   {
-   "why": "LST-012: Docker Model Runner: one entry per tag, not while a layer is downloading",
+   "why": "LST-012, LST-025: Docker Model Runner: one entry per tag, not while a layer is downloading; a projector",
    "files": [
     {
      "path": "d/layout.json",
@@ -1298,9 +1583,17 @@
        {
         "mediaType": "application/vnd.docker.ai.license",
         "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+       },
+       {
+        "mediaType": "application/vnd.docker.ai.mmproj",
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
        }
       ]
      }
+    },
+    {
+     "path": "d/blobs/sha256/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "text": "GG"
     },
     {
      "path": "d/blobs/sha256/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -1341,6 +1634,23 @@
      "path": "d/blobs/sha256/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
      "files": [
       "d/blobs/sha256/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     ],
+     "stored_with": [
+      "docker:ai/smollm2:latest/projector"
+     ]
+    },
+    {
+     "id": "docker:ai/smollm2:latest/projector",
+     "format": "gguf",
+     "quant": "",
+     "bytes": 2,
+     "path": "d/blobs/sha256/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "files": [
+      "d/blobs/sha256/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "docker:ai/smollm2:latest"
      ]
     },
     {
@@ -1351,13 +1661,30 @@
      "path": "d/blobs/sha256/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
      "files": [
       "d/blobs/sha256/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     ],
+     "stored_with": [
+      "docker:ai/smollm2:360M-Q4_K_M/projector"
+     ]
+    },
+    {
+     "id": "docker:ai/smollm2:360M-Q4_K_M/projector",
+     "format": "gguf",
+     "quant": "",
+     "bytes": 2,
+     "path": "d/blobs/sha256/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "files": [
+      "d/blobs/sha256/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "docker:ai/smollm2:360M-Q4_K_M"
      ]
     }
    ],
    "resolve": []
   },
   {
-   "why": "LST-013: RamaLama: one entry per tag; a tag's JSON ref before its text ref; a partial model left out",
+   "why": "LST-013, LST-025: RamaLama: one entry per tag; a tag's JSON ref before its text ref; a partial model left out; a projector",
    "files": [
     {
      "path": "r/store/huggingface/Qwen/Qwen3-0.6B-GGUF/blobs/sha256-aa",
@@ -1447,6 +1774,23 @@
      "path": "r/store/huggingface/Qwen/Qwen3-0.6B-GGUF/snapshots/s1/Qwen3-0.6B-Q8_0.gguf",
      "files": [
       "r/store/huggingface/Qwen/Qwen3-0.6B-GGUF/snapshots/s1/Qwen3-0.6B-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "huggingface://Qwen/Qwen3-0.6B-GGUF:latest/projector"
+     ]
+    },
+    {
+     "id": "huggingface://Qwen/Qwen3-0.6B-GGUF:latest/projector",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "r/store/huggingface/Qwen/Qwen3-0.6B-GGUF/snapshots/s1/mmproj-F16.gguf",
+     "files": [
+      "r/store/huggingface/Qwen/Qwen3-0.6B-GGUF/snapshots/s1/mmproj-F16.gguf"
+     ],
+     "role": "projector",
+     "stored_with": [
+      "huggingface://Qwen/Qwen3-0.6B-GGUF:latest"
      ]
     },
     {
@@ -1464,7 +1808,7 @@
    "note": "refs/old is missing mmproj-x.gguf from snapshot s2, so it has no entry"
   },
   {
-   "why": "LST-015: a file reached twice is listed once; an id two locations share is told apart",
+   "why": "LST-015, LST-026: a file reached twice is listed once; an id two locations share is told apart",
    "files": [
     {
      "path": "a/m-Q8_0.gguf",
@@ -1477,6 +1821,14 @@
     {
      "path": "b/same-Q8_0.gguf",
      "link": "../a/m-Q8_0.gguf"
+    },
+    {
+     "path": "a/mmproj-F16.gguf",
+     "size": 1
+    },
+    {
+     "path": "b/mmproj-F16.gguf",
+     "link": "../a/mmproj-F16.gguf"
     }
    ],
    "locations": [
@@ -1502,6 +1854,24 @@
      "path": "a/m-Q8_0.gguf",
      "files": [
       "a/m-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "mmproj-F16",
+      "{root}/b:m-Q8_0"
+     ]
+    },
+    {
+     "id": "mmproj-F16",
+     "format": "gguf",
+     "quant": "F16",
+     "bytes": 1,
+     "path": "a/mmproj-F16.gguf",
+     "files": [
+      "a/mmproj-F16.gguf"
+     ],
+     "stored_with": [
+      "m-Q8_0",
+      "{root}/b:m-Q8_0"
      ]
     },
     {
@@ -1512,6 +1882,10 @@
      "path": "b/m-Q8_0.gguf",
      "files": [
       "b/m-Q8_0.gguf"
+     ],
+     "stored_with": [
+      "m-Q8_0",
+      "mmproj-F16"
      ]
     }
    ],
