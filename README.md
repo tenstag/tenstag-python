@@ -6,7 +6,7 @@ worked out about each one.
 
 I wrote it because every tool I used kept its models somewhere different, and every program that wanted to run one
 had to go looking through all of those places itself, then read every file again at each start. tenstag does the
-looking once, for any program that wants it. This is the Python version; there's a Rust one too ([tenstag-rust](https://github.com/tenstag/tenstag-rust)),
+looking once, for any program that wants it. This is the Python version; there's a Rust one too ([tenstag](https://github.com/tenstag/tenstag)),
 and the two follow the same specification, so they find the same models and share the same tags.
 
 - **Lists every model** wherever it was downloaded: the Hugging Face cache, llama.cpp's cache, LM Studio, Ollama,
@@ -21,7 +21,7 @@ and the two follow the same specification, so they find the same models and shar
 - **Plain Python, no dependencies:** just the standard library, Python 3.11 or newer. No network, and your models
   are never changed; the only thing it writes is its own cache folder (and the config file, if you ask it to).
 
-If you're new to it, the [introduction](https://github.com/tenstag/tenstag/blob/main/INTRODUCTION.md) in the specification
+If you're new to it, the [introduction](https://github.com/tenstag/tenstag-spec/blob/main/INTRODUCTION.md) in the specification
 repository walks through a couple of example programs and how one config file can serve all of them.
 
 It's a spare-time project and still 0.x, so expect the odd rough edge and the occasional breaking change (always
@@ -30,7 +30,7 @@ listed in [CHANGELOG.md](CHANGELOG.md)).
 ## Adding it
 
 ```sh
-pip install "git+https://github.com/tenstag/tenstag-python@v0.4.0"
+pip install tenstag
 ```
 
 ## Opening a model by name
@@ -148,7 +148,7 @@ locations.set_defaults(False)                            # only the listed locat
 
 - [USAGE.md](USAGE.md): every call and what it promises.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version.
-- The [specification](https://github.com/tenstag/tenstag) says exactly what this package does (the same as tenstag-rust does).
+- The [specification](https://github.com/tenstag/tenstag-spec) says exactly what this package does (the same as tenstag-rust does).
   `make check` runs its test vectors.
 
 ## Licence

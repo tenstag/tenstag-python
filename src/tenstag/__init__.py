@@ -18,7 +18,7 @@ Tags are a cache (tenstag specs/tags.md TAG-008): a person may delete them at an
 what it finds missing. Owners are a courtesy between programs, not a protection (TAG-012). Nothing is downloaded and
 no model is changed; one folder is written, the cache folder.
 
-This package follows the tenstag specification (tenstag/tenstag) at the commit `spec-pin.toml` names, as tenstag-rust
+This package follows the tenstag specification (tenstag/tenstag-spec) in the release `spec-pin.toml` names, as tenstag-rust
 does, so the two read and write the same files.
 """
 
@@ -30,7 +30,7 @@ from ._locations import DEFAULT_DEPTH, DEFAULT_MIN_SIZE, Kind, Location, Locatio
 from ._scan import Entry, Format, HubOrigin, Role
 from ._tags import OwnerTags, Tags, is_owner, parse_tag, value_set
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "Ambiguous", "ConfigError", "DEFAULT_DEPTH", "DEFAULT_MIN_SIZE", "Entry", "Environment", "Format", "HubOrigin",

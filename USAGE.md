@@ -1,7 +1,7 @@
 # Using tenstag for Python
 
 Every call tenstag offers and what it promises. README.md introduces it with examples; this is the reference. What it
-does is the tenstag specification's (tenstag/tenstag, at the commit in `spec-pin.toml`), the same as tenstag-rust:
+does is the tenstag specification's (tenstag/tenstag-spec, in the release `spec-pin.toml` names), the same as tenstag-rust:
 this file names the calls, and the specification's rule ids say exactly what each does. Anything described here
 changes only with a note in CHANGELOG.md; while the version is 0.x, a change that could break a program takes a new
 minor version.

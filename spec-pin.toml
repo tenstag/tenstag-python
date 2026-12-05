@@ -1,15 +1,15 @@
-# The tenstag specification (tenstag/tenstag) commit whose documents tenstag-python follows: the store layouts
+# The release of the tenstag specification (tenstag/tenstag-spec) whose documents tenstag-python follows: the store layouts
 # (specs/stores/), the configuration, the locations, the listings, the names, the fingerprint, tags, the tag store and
 # the fingerprint cache. The code cites their rules as `SPEC tenstag specs/<document>.md <rule>`; tests/vectors/ are
-# copies of the specification's specs/test-vectors/ at this commit, which the tests run. `make spec` checks both, in a
+# copies of the specification's specs/test-vectors/ in this release, which the tests run. `make spec` checks both, in a
 # checkout named by TENSTAG_SPEC.
 #
-# To move to a newer specification: read what changed in specs/ between `commit` and the new one; change the code and
-# its citations; copy specs/test-vectors/*.json to tests/vectors/; change `commit` and `checked`; run
+# To move to a newer specification: read the specification's CHANGELOG.md and what changed in specs/ since this release; change the code and
+# its citations; copy specs/test-vectors/*.json to tests/vectors/; change `version` and `checked`; run
 # `TENSTAG_SPEC=<checkout> make spec check`.
 [tenstag]
-commit = "527a3dc0176ba05f53553235a447ed37c5246816"
-checked = "2026-11-26"
+version = "0.1.0"
+checked = "2026-12-05"
 documents = [
     "fingerprint.md",
     "tags.md",

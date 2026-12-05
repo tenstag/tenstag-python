@@ -1,8 +1,7 @@
 # Checks to run before every commit. `make check` runs them all.
 #
 #   compile  every file byte-compiles (a syntax error anywhere fails)
-#   test     the unit tests, the tenstag specification's test vectors among them, and, in a checkout with wip/ (the
-#            Gitea one), the work-in-progress examples run
+#   test     the unit tests, the tenstag specification's test vectors among them
 #   version  the version is the same in pyproject.toml and src/tenstag/__init__.py
 #
 # `make spec` (not part of check: it needs a tenstag specification
@@ -16,11 +15,10 @@ PYTHON ?= python3
 check: compile test version
 
 compile:
-	$(PYTHON) -m compileall -q src tests $(wildcard wip)
+	$(PYTHON) -m compileall -q src tests
 
 test:
 	$(PYTHON) -m unittest discover -s tests
-	if [ -d wip/tests ]; then $(PYTHON) -m unittest discover -s wip/tests -t wip/tests; fi
 
 version:
 	$(PYTHON) tools/check_version.py
