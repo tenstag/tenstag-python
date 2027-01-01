@@ -1,9 +1,13 @@
 # The check for each push and each pull request, on Linux, macOS and Windows with the oldest and the newest Python the
 # package supports: every file compiles, the unit tests pass (the specification's test vectors among them), and the
 # version is the same in pyproject.toml and the package. The package has no dependencies: nothing is installed.
+# (macOS runs for pull requests only, not for the push of main: the matrix below says why.)
 name: check
 on:
   push:
+    # main alone: a release branch is checked by its pull request's run (a run for its push as well was a
+    # second check of the same commit, which once waited on a macOS runner for half an hour).
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -15,7 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS on pull requests only: the push of main that follows a release's pull request is the same commit, and
+        # its second macOS run waited in GitHub's queue (the macOS make check is also run before a release).
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15

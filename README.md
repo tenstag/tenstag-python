@@ -21,6 +21,8 @@ and the two follow the same specification, so they find the same models and shar
 - **Plain Python, no dependencies:** just the standard library, Python 3.11 or newer. No network, and your models
   are never changed; the only thing it writes is its own cache folder (and the config file, if you ask it to).
 
+For a longer example, [Build a model picker](https://github.com/tenstag/tenstag-python/blob/main/docs/model-picker.md) goes from listing your models to measuring and choosing one.
+
 If you're new to it, the [introduction](https://github.com/tenstag/tenstag-spec/blob/main/INTRODUCTION.md) in the specification
 repository walks through a couple of example programs and how one config file can serve all of them.
 
